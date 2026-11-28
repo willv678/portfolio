@@ -1,6 +1,6 @@
 ---
 title: Open-Attorney
-blurb: Courtroom mystery games in the browser. Play one, write your own in a plain-text screenplay language, and have a prover check it can be won before you share it. The art is drawn in code and the music is synthesized.
+blurb: I really like Ace Attorney, and there hasn't been a new one in about ten years. So this is a courtroom mystery game that runs in the browser, with an editor for writing your own cases and sharing them.
 status: 2026 · in progress
 tags: [TypeScript, React]
 color: "#3a63b8"
@@ -13,69 +13,56 @@ links:
   - { label: GitHub, href: "https://github.com/willv678/openattorney" }
 ---
 
-In a courtroom mystery game you poke around a crime scene, collect evidence, then catch a witness in a lie by presenting the one item that contradicts them. A case is simple to describe: a script, a cast, some evidence, and rules about what unlocks what. Writing one is harder than it should be. You need an engine, art, music, and some way to know a player can't get stuck halfway through.
+I really like Ace Attorney. You poke around a crime scene, pick up evidence, then stand in court and catch a witness lying with the one thing that proves it. But the last new game came out about ten years ago. Since then it's mostly been re-releases. I wanted more cases.
 
-**Open-Attorney is the whole kit, in a browser tab.** A player, a language for writing cases, a checker that proves a case can be finished, an editor, and a way to share cases as single files. It's open source (MIT) and everything in it is original: the art, the music, the code and both bundled cases. Nothing is borrowed from an existing game.
+**So I made Open-Attorney.** It's a courtroom mystery game that runs in a browser tab, plus the tools to write your own cases and share them. Nothing in it comes from those games. The characters, the art, the music and the two cases it comes with are all original.
 
-<Figure src="/projects/open-attorney/cross.jpg" alt="A cross-examination in the bundled case The Midnight Commit: a witness in a headset stands with arms crossed in a wood-panelled courtroom, his testimony line in a dialogue box, with Press and Present buttons and a five-segment penalty gauge" caption="a cross-examination. press him for more, or present the evidence that says otherwise" />
+<Figure src="/projects/open-attorney/title.jpg" alt="The Open-Attorney title screen: a defense lawyer in a blue suit and a prosecutor in a maroon coat on either side of the logo, with a menu reading Play, Case Select, Make a Case and For AI Agents" caption="the title screen" />
 
-<Note label="where it's at">It runs on my machine and passes its own tests. It isn't hosted anywhere yet, so there's no link to play it. I haven't sat down and listened to the music properly either.</Note>
+## Playing a case
 
-## How it works
+A case has two halves. First you investigate: look around a room, talk to whoever is there, show them things, then move on to the next place. Then you go to court. A witness testifies one statement at a time and you can press them on any of it. When a statement doesn't match the evidence, you present the evidence. Present the wrong thing too many times and it's over.
 
-**The player.** Two modes. In an investigation you examine hotspots in a scene, talk to people, move between rooms and show them things. In a trial you step through a witness's testimony one statement at a time, press for detail, and present evidence when a statement doesn't hold up. Get it wrong and you lose a segment of the penalty gauge. Around that is the stuff that makes it feel like a game and not a slideshow: text that types out with the speaker's mouth moving in time, a camera that pans across the courtroom, and a callout that freezes the frame for a beat before it lands.
+<Figure src="/projects/open-attorney/cross.jpg" alt="A cross-examination: a café owner with red curly hair on the witness stand says 'Quarter to midnight on the dot, honeybun. I looked straight at my cat clock.' with Press and Present buttons below her" caption="she says quarter to midnight. her own receipt says 11:36" />
 
-**Nothing is a file.** There are no images and no audio clips in the built-in set. The five characters are parametric SVG rigs with 11 poses each, so one witness rig is a startup CTO in one case and a jazz club owner in the other, with a different hairstyle, outfit and colors. The courtroom, three investigation scenes and 24 evidence icons are drawn the same way. The six music tracks are sequenced and synthesized live with the Web Audio API. You can still import your own art and audio as an asset pack.
+<Figure src="/projects/open-attorney/objection.jpg" alt="A big red and white OBJECTION! burst across the courtroom" caption="so" max={460} />
 
-<FigurePair
-  a={{ src: "/projects/open-attorney/phone-trial.jpg", alt: "The same cross-examination on a phone: the courtroom on top, the list of testimony statements below it, then Press and Present buttons", caption: "the trial, on a phone" }}
-  b={{ src: "/projects/open-attorney/phone-record.jpg", alt: "The Court Record on a phone: eight pieces of evidence as illustrated icons, with the access log selected and described", caption: "the court record: everything you've picked up" }}
-  caption="it's laid out for phones too, not just shrunk"
-  height={460}
-/>
+The case you start with is *The Vanishing Gourd*. A small town's golden squash goes missing the night before the Harvest Festival, and the night guard says he only stepped out for pie. It takes about eight minutes, and it plays fine on a phone.
 
-**CaseScript.** A case is one text file that reads like a screenplay: who's speaking, what pose they're in, what they say, where the story goes next. It compiles to the data the player runs, and that data turns back into CaseScript, so anything made in the visual editor is still a text file you can diff. Here's a testimony statement and the evidence that breaks it:
+<Figure src="/projects/open-attorney/cafe.jpg" alt="An investigation scene in a small-town café: the owner behind the counter, a cat clock on the wall, a plum coat on the coat rack, and her line of dialogue in a box at the bottom" caption="the café across the street. keep an eye on the cat clock" />
 
-```
-@statement c1_alert [Dorian: smug] [requires: asked_how]
-  "How did I know? The deploy alert paged my phone the instant main changed."
-  @present(oncall_photo) -> contradiction_pager
-```
+## Writing one
 
-That statement is hidden until you press an earlier one, which sets `asked_how`. Most of the puzzle design in this genre comes down to rules like that, and they're easy to get wrong.
+A case is one text file that reads like a script: who's talking, what face they're making, what they say, and where it goes next. The editor shows that same file as a flowchart. Every scene, room and testimony is a node, and the lines between them are the ways a player can get from one to another. Change the script and the flowchart follows. Add a node in the flowchart and it shows up in the script.
 
-## Proving a case can be won
+<Figure src="/projects/open-attorney/studio.jpg" alt="The editor with The Vanishing Gourd open: the script on the left, the case as a flowchart of small nodes in the middle, and the game running in a panel on the right" caption="the script, the same case as nodes, and the game running from the node I clicked" wide />
 
-The classic bug in these games is the softlock: the story needs an item you can no longer get, or a testimony has no way out. You find it when a player emails you.
+Click any node, hit play, and the game starts right there. So you can test the ending without clicking through the first ten minutes again.
 
-So every case goes through a prover before it ships. It treats the case as a graph of states, where a state is where you are, what evidence you hold and which flags are set, and runs a bounded breadth-first search over every action a player could take. If a winning ending is reachable, it says so and prints the shortest route. If not, it tells you which requirement can never be met and on what line. It also reports dead ends, scenes nobody can reach and evidence nothing uses.
+<Figure src="/projects/open-attorney/nodes.jpg" alt="The flowchart zoomed in on the first testimony: a yellow node with dashed blue lines out to five press nodes and red lines to two present nodes, one of which leads on to the next part of the trial" caption="zoomed in on one testimony. blue dashes are presses, red is presenting evidence" wide />
 
-<Figure src="/projects/open-attorney/unsolvable.jpg" alt="The Studio with a short case open as script and flowchart. A red Unsolvable badge and a diagnostics panel explain that the move to the trial requires a receipt that is never obtained anywhere in the case" caption="take out the one line that hands the player a receipt, and the prover notices" wide />
+## It checks that you can finish
 
-The featured case, *The Midnight Commit*, has 105 reachable states, and its shortest win takes 11 decisions. A search like that only proves something about the prover's model of the game, though, so the command-line `playtest` takes that 11-decision route and replays it through the real engine: 125 engine actions, ending on the not-guilty verdict. If the model and the engine ever disagree, that's where it shows up.
+Before you can export a case, the editor walks the node tree and makes sure a player can actually get to the ending. Every testimony needs a contradiction you can really find, and you can't walk into court without the evidence you'll need once you're in there.
 
-## The Studio
+Say the door to the courtroom asks for a receipt, and nothing in the case ever gives you one. The editor says so, points at the line, and won't export until you fix it. It runs while you type, so most of the time it's just a green badge in the corner.
 
-The editor is the script on the left and the same case as a flowchart in the middle. They're one document: edit either and the other follows. Click any node and play the game from that point in the panel on the right, without replaying the first ten minutes to test the ending. The prover runs as you type.
+## Sharing
 
-<Figure src="/projects/open-attorney/studio.jpg" alt="The Studio: CaseScript on the left, a flowchart of scene, location, testimony and ending nodes in the middle, and the game running in a preview panel on the right from the selected trial_start node" caption="script, flowchart and a live preview started from the selected node" wide />
+The goal is to make this easy enough that a lot more people make cases. A finished case is one file. Put it anywhere that hosts files and send a link, and whoever opens the link is playing your case. There are no accounts and nothing to upload to.
 
-## Sharing without a server
+A list of cases is just a JSON file, and anyone can keep one. You add the lists you like and their cases show up on your shelf. Or skip all that and drag a case file onto the page.
 
-A finished case is a single `.case` file, which is a zip with the compiled case, its CaseScript source and any custom assets. There's no account system and nothing to upload to. Put the file anywhere that serves files and share a link that ends in `#play=` and its address; the player downloads it, checks its SHA-256 and runs it. The Case Hub is the same idea one level up: it reads `index.json` feeds, which are plain lists of cases that anyone can host, and you subscribe to the ones you want.
+## Your own art and sound
 
-<Figure src="/projects/open-attorney/hub.jpg" alt="The Case Hub: a search box, filter chips and cards for the two bundled cases, The Midnight Commit and The Velvet Alibi, each with illustrated cover art" caption="the hub, with the two bundled cases" wide />
+Everything built in is drawn in code and the music is synthesized, so it ships without a single image or audio file. You can still bring your own. Drop in character sprites, backgrounds and music as a folder or a zip, and use them in your case. It reads packs laid out the way Attorney Online lays them out, and there are a lot of those around. So if you happen to have a folder of courtroom sprites lying around, it'll probably just work.
 
-## How it got built
+Whatever you import stays in your browser. It never gets uploaded anywhere.
 
-I didn't type most of this code, and it would be odd to leave that out. I wrote the spec and the rules: the stack, what counts as done, that all the art and audio had to be original, and that nothing could be marked finished until the tests passed. Then Claude Code built it in one long session. It worked as an overseer: it settled the shared TypeScript types first, then handed the compiler, the engine, the art, the audio and the editor to separate agents working at the same time against those types.
+## Agents can write cases too
 
-What kept that from turning into a pile was the gates. There are 397 unit tests, and 24 end-to-end tests that play the cases start to finish in a real browser at desktop and phone sizes and fail on any console error. After those passed, it took screenshots of every screen, wrote down what looked wrong, fixed it and went round again, three times. The prover helped here too. It's a lot easier to trust a case you didn't write line by line when a search has shown that it ends.
-
-The last thing I wanted to know was whether the authoring side works for someone who wasn't there when it was built. So a separate agent got two documents and the command-line tool, and nothing else. It never saw the source code or the first case. It wrote the second bundled case, *The Velvet Alibi*, a blackout at a jazz club. The strict check passed on its first run.
-
-<Figure src="/projects/open-attorney/velvet.jpg" alt="A cross-examination in The Velvet Alibi: an older club owner in a maroon jacket and gold scarf testifies that every house light went dark at 10:40 PM" caption="the velvet alibi, written from the manual alone. same witness rig as the CTO above, different settings" />
+There's a command-line tool that runs the same check, and two docs that explain the script format. That's enough for a coding agent to write a whole case and know when it's done. The second case it comes with, *The Velvet Alibi*, started out that way: an agent got the docs and the tool, and nothing else.
 
 ## What's next
 
-Putting it online so there's a link here. Listening to all six tracks and fixing whatever sounds wrong. And writing a longer case myself, by hand, to find out where CaseScript gets annoying.
+More cases, and more built-in rooms and characters to write them with. And putting it online somewhere, so this page can have a play button.
