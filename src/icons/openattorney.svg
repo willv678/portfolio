@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <!-- A gavel coming down on its block. Animated on hover: .gavel lifts and
+       strikes (pivoting at the grip), .rap (the impact marks) pop on each hit. -->
+  <rect x="4" y="41" width="40" height="2.6" rx="1.3" opacity=".3"/>
+  <rect x="8" y="34.4" width="24" height="6.4" rx="2.4" opacity=".7"/>
+  <g class="rap" opacity="0">
+    <rect x="0.8" y="31.4" width="5.6" height="2.4" rx="1.2"/>
+    <rect x="1.2" y="23.4" width="5.6" height="2.4" rx="1.2" transform="rotate(32 4 24.6)"/>
+    <rect x="7.6" y="15.6" width="5.2" height="2.4" rx="1.2" transform="rotate(62 10.2 16.8)"/>
+  </g>
+  <g class="gavel">
+    <g transform="translate(44 33) rotate(25)">
+      <rect x="-27" y="-2.6" width="27" height="5.2" rx="2.6"/>
+      <rect x="-32.5" y="-10.5" width="13.5" height="21" rx="3.4"/>
+      <rect x="-32.5" y="-6.6" width="13.5" height="2.6" fill="#fff" opacity=".55"/>
+      <rect x="-32.5" y="4" width="13.5" height="2.6" fill="#fff" opacity=".55"/>
+    </g>
+  </g>
+</svg>

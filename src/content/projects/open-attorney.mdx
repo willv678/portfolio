@@ -1,0 +1,81 @@
+---
+title: Open-Attorney
+blurb: Courtroom mystery games in the browser. Play one, write your own in a plain-text screenplay language, and have a prover check it can be won before you share it. The art is drawn in code and the music is synthesized.
+status: 2026 · in progress
+tags: [TypeScript, React]
+color: "#3a63b8"
+icon: openattorney
+scene: openattorney
+pinned: true
+order: 1.75
+links:
+  # The repo was still private when this page was written. Make it public before deploying, or drop the link.
+  - { label: GitHub, href: "https://github.com/willv678/openattorney" }
+---
+
+In a courtroom mystery game you poke around a crime scene, collect evidence, then catch a witness in a lie by presenting the one item that contradicts them. A case is simple to describe: a script, a cast, some evidence, and rules about what unlocks what. Writing one is harder than it should be. You need an engine, art, music, and some way to know a player can't get stuck halfway through.
+
+**Open-Attorney is the whole kit, in a browser tab.** A player, a language for writing cases, a checker that proves a case can be finished, an editor, and a way to share cases as single files. It's open source (MIT) and everything in it is original: the art, the music, the code and both bundled cases. Nothing is borrowed from an existing game.
+
+<Figure src="/projects/open-attorney/cross.jpg" alt="A cross-examination in the bundled case The Midnight Commit: a witness in a headset stands with arms crossed in a wood-panelled courtroom, his testimony line in a dialogue box, with Press and Present buttons and a five-segment penalty gauge" caption="a cross-examination. press him for more, or present the evidence that says otherwise" />
+
+<Note label="where it's at">It runs on my machine and passes its own tests. It isn't hosted anywhere yet, so there's no link to play it. I haven't sat down and listened to the music properly either.</Note>
+
+## How it works
+
+**The player.** Two modes. In an investigation you examine hotspots in a scene, talk to people, move between rooms and show them things. In a trial you step through a witness's testimony one statement at a time, press for detail, and present evidence when a statement doesn't hold up. Get it wrong and you lose a segment of the penalty gauge. Around that is the stuff that makes it feel like a game and not a slideshow: text that types out with the speaker's mouth moving in time, a camera that pans across the courtroom, and a callout that freezes the frame for a beat before it lands.
+
+**Nothing is a file.** There are no images and no audio clips in the built-in set. The five characters are parametric SVG rigs with 11 poses each, so one witness rig is a startup CTO in one case and a jazz club owner in the other, with a different hairstyle, outfit and colors. The courtroom, three investigation scenes and 24 evidence icons are drawn the same way. The six music tracks are sequenced and synthesized live with the Web Audio API. You can still import your own art and audio as an asset pack.
+
+<FigurePair
+  a={{ src: "/projects/open-attorney/phone-trial.jpg", alt: "The same cross-examination on a phone: the courtroom on top, the list of testimony statements below it, then Press and Present buttons", caption: "the trial, on a phone" }}
+  b={{ src: "/projects/open-attorney/phone-record.jpg", alt: "The Court Record on a phone: eight pieces of evidence as illustrated icons, with the access log selected and described", caption: "the court record: everything you've picked up" }}
+  caption="it's laid out for phones too, not just shrunk"
+  height={460}
+/>
+
+**CaseScript.** A case is one text file that reads like a screenplay: who's speaking, what pose they're in, what they say, where the story goes next. It compiles to the data the player runs, and that data turns back into CaseScript, so anything made in the visual editor is still a text file you can diff. Here's a testimony statement and the evidence that breaks it:
+
+```
+@statement c1_alert [Dorian: smug] [requires: asked_how]
+  "How did I know? The deploy alert paged my phone the instant main changed."
+  @present(oncall_photo) -> contradiction_pager
+```
+
+That statement is hidden until you press an earlier one, which sets `asked_how`. Most of the puzzle design in this genre comes down to rules like that, and they're easy to get wrong.
+
+## Proving a case can be won
+
+The classic bug in these games is the softlock: the story needs an item you can no longer get, or a testimony has no way out. You find it when a player emails you.
+
+So every case goes through a prover before it ships. It treats the case as a graph of states, where a state is where you are, what evidence you hold and which flags are set, and runs a bounded breadth-first search over every action a player could take. If a winning ending is reachable, it says so and prints the shortest route. If not, it tells you which requirement can never be met and on what line. It also reports dead ends, scenes nobody can reach and evidence nothing uses.
+
+<Figure src="/projects/open-attorney/unsolvable.jpg" alt="The Studio with a short case open as script and flowchart. A red Unsolvable badge and a diagnostics panel explain that the move to the trial requires a receipt that is never obtained anywhere in the case" caption="take out the one line that hands the player a receipt, and the prover notices" wide />
+
+The featured case, *The Midnight Commit*, has 105 reachable states, and its shortest win takes 11 decisions. A search like that only proves something about the prover's model of the game, though, so the command-line `playtest` takes that 11-decision route and replays it through the real engine: 125 engine actions, ending on the not-guilty verdict. If the model and the engine ever disagree, that's where it shows up.
+
+## The Studio
+
+The editor is the script on the left and the same case as a flowchart in the middle. They're one document: edit either and the other follows. Click any node and play the game from that point in the panel on the right, without replaying the first ten minutes to test the ending. The prover runs as you type.
+
+<Figure src="/projects/open-attorney/studio.jpg" alt="The Studio: CaseScript on the left, a flowchart of scene, location, testimony and ending nodes in the middle, and the game running in a preview panel on the right from the selected trial_start node" caption="script, flowchart and a live preview started from the selected node" wide />
+
+## Sharing without a server
+
+A finished case is a single `.case` file, which is a zip with the compiled case, its CaseScript source and any custom assets. There's no account system and nothing to upload to. Put the file anywhere that serves files and share a link that ends in `#play=` and its address; the player downloads it, checks its SHA-256 and runs it. The Case Hub is the same idea one level up: it reads `index.json` feeds, which are plain lists of cases that anyone can host, and you subscribe to the ones you want.
+
+<Figure src="/projects/open-attorney/hub.jpg" alt="The Case Hub: a search box, filter chips and cards for the two bundled cases, The Midnight Commit and The Velvet Alibi, each with illustrated cover art" caption="the hub, with the two bundled cases" wide />
+
+## How it got built
+
+I didn't type most of this code, and it would be odd to leave that out. I wrote the spec and the rules: the stack, what counts as done, that all the art and audio had to be original, and that nothing could be marked finished until the tests passed. Then Claude Code built it in one long session. It worked as an overseer: it settled the shared TypeScript types first, then handed the compiler, the engine, the art, the audio and the editor to separate agents working at the same time against those types.
+
+What kept that from turning into a pile was the gates. There are 397 unit tests, and 24 end-to-end tests that play the cases start to finish in a real browser at desktop and phone sizes and fail on any console error. After those passed, it took screenshots of every screen, wrote down what looked wrong, fixed it and went round again, three times. The prover helped here too. It's a lot easier to trust a case you didn't write line by line when a search has shown that it ends.
+
+The last thing I wanted to know was whether the authoring side works for someone who wasn't there when it was built. So a separate agent got two documents and the command-line tool, and nothing else. It never saw the source code or the first case. It wrote the second bundled case, *The Velvet Alibi*, a blackout at a jazz club. The strict check passed on its first run.
+
+<Figure src="/projects/open-attorney/velvet.jpg" alt="A cross-examination in The Velvet Alibi: an older club owner in a maroon jacket and gold scarf testifies that every house light went dark at 10:40 PM" caption="the velvet alibi, written from the manual alone. same witness rig as the CTO above, different settings" />
+
+## What's next
+
+Putting it online so there's a link here. Listening to all six tracks and fixing whatever sounds wrong. And writing a longer case myself, by hand, to find out where CaseScript gets annoying.
