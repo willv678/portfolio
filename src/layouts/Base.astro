@@ -1,6 +1,7 @@
 ---
 import '../styles/fonts.css';
 import '../styles/global.css';
+import draftsCss from '../styles/drafts.css?raw';
 import { posts } from '../lib';
 import AvatarEditor from '../components/AvatarEditor.astro';
 
@@ -44,6 +45,7 @@ const rules = home
   <link rel="preload" href="/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin />
   {prev && <link rel="prev" href={prev} />}
   {next && <link rel="next" href={next} />}
+  {import.meta.env.PUBLIC_DRAFTS === '1' && <style is:inline set:html={draftsCss} />}
   <slot name="head" />
   <script is:inline define:vars={{ rules }}>
     // Only on mouse-and-keyboard devices: on phones nobody presses Esc or ←/→,

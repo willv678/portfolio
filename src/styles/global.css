@@ -77,13 +77,6 @@ html:active-view-transition-type(prev)::view-transition-new(root) { animation: .
 .icon .glint { transform-box: fill-box; transform-origin: center; }
 :is(.tile.on, .tile.peek, html:not(.kbd) a.tile:hover, .nav-tile:hover, .banner) .icon :is(.wipe, .seam) { animation: remix-wipe 2.4s cubic-bezier(.45,0,.3,1) infinite; }
 :is(.tile.on, .tile.peek, html:not(.kbd) a.tile:hover, .nav-tile:hover, .banner) .icon .glint { animation: remix-glint 1.2s ease-in-out infinite; }
-/* Open-Attorney: the gavel lifts from the grip and comes down; impact marks pop on the hit */
-@keyframes gavel-strike { 0%, 52%, 100% { transform: none; } 30% { transform: rotate(30deg); } 43% { transform: rotate(-3deg); } }
-@keyframes gavel-rap { 0%, 41% { opacity: 0; transform: scale(.5); } 47% { opacity: .85; transform: scale(1.08); } 80%, 100% { opacity: 0; transform: scale(1.2); } }
-.icon .gavel { transform-box: view-box; transform-origin: 91.7% 68.75%; }
-.icon .rap { transform-box: view-box; transform-origin: 37.5% 68.75%; }
-:is(.tile.on, .tile.peek, html:not(.kbd) a.tile:hover, .nav-tile:hover, .banner) .icon .gavel { animation: gavel-strike 1.5s cubic-bezier(.4,0,.5,1) infinite; }
-:is(.tile.on, .tile.peek, html:not(.kbd) a.tile:hover, .nav-tile:hover, .banner) .icon .rap { animation: gavel-rap 1.5s ease-out infinite; }
 
 /* Keyboard mode: an arrow key hides the cursor and turns hover off until the
    mouse really moves, so a resting cursor can't fight the keyboard. */

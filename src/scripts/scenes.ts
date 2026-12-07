@@ -6,8 +6,10 @@
 //   data-saver, and for anyone who asked their OS for reduced motion.
 import type { SceneHandle } from '../scenes/kit';
 
-// Every file in src/scenes/ except the shared kit is a scene.
-const loaders = import.meta.glob<{ create: () => SceneHandle | null }>(['../scenes/*.ts', '!../scenes/kit.ts']);
+// Every file in src/scenes/ except the shared kit is a scene (inactive scenes stay out of public builds).
+const loaders = import.meta.env.PUBLIC_DRAFTS === '1'
+  ? import.meta.glob<{ create: () => SceneHandle | null }>(['../scenes/*.ts', '!../scenes/kit.ts'])
+  : import.meta.glob<{ create: () => SceneHandle | null }>(['../scenes/*.ts', '!../scenes/kit.ts', '!../scenes/openattorney.ts']);
 const built = new Map<string, Promise<SceneHandle | null>>();
 
 export const motionOK = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;

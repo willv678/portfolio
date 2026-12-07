@@ -1,0 +1,8 @@
+/* Icon motion for draft/inactive projects (loaded only when PUBLIC_DRAFTS=1). */
+/* Open-Attorney: the gavel lifts from the grip and comes down; impact marks pop on the hit */
+@keyframes gavel-strike { 0%, 52%, 100% { transform: none; } 30% { transform: rotate(30deg); } 43% { transform: rotate(-3deg); } }
+@keyframes gavel-rap { 0%, 41% { opacity: 0; transform: scale(.5); } 47% { opacity: .85; transform: scale(1.08); } 80%, 100% { opacity: 0; transform: scale(1.2); } }
+.icon .gavel { transform-box: view-box; transform-origin: 91.7% 68.75%; }
+.icon .rap { transform-box: view-box; transform-origin: 37.5% 68.75%; }
+:is(.tile.on, .tile.peek, html:not(.kbd) a.tile:hover, .nav-tile:hover, .banner) .icon .gavel { animation: gavel-strike 1.5s cubic-bezier(.4,0,.5,1) infinite; }
+:is(.tile.on, .tile.peek, html:not(.kbd) a.tile:hover, .nav-tile:hover, .banner) .icon .rap { animation: gavel-rap 1.5s ease-out infinite; }
